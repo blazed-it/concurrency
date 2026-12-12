@@ -24,9 +24,9 @@ public class VisibilityDemo {
     Thread second = new Thread(new Second(), "second-thread");
     Thread third = new Thread(new Third(), "third-thread");
 
-    //first.start();
-    //second.start();
-    //third.start();
+    first.start();
+    second.start();
+    third.start();
 
 
     PoliceAndThief sharedResource = new PoliceAndThief();
@@ -37,14 +37,14 @@ public class VisibilityDemo {
       sharedResource.enterAndSteal();
     },"thief-thread");
 
-    police.start();
-    thief.start();
+    // thief.start();
+    // police.start();
   }  
 }
 
 final class PoliceAndThief {
-  private boolean thiefEntering;
-  private boolean thiefCaught;
+  private volatile boolean thiefEntering;
+  private volatile boolean thiefCaught;
   private int totalThiefCaught;
 
   public PoliceAndThief() {
@@ -63,7 +63,7 @@ final class PoliceAndThief {
       } else {
         try {
           System.out.println(Thread.currentThread().getName() + "thief caught!!!");
-          Thread.sleep(1000);
+          Thread.sleep(3000);
           thiefCaught = true;
           totalThiefCaught++;
           System.out.println(Thread.currentThread().getName() + "thief in jail...:");
@@ -80,7 +80,6 @@ final class PoliceAndThief {
     while (!thiefCaught) {
       if (!thiefEntering) {
         try {
-          Thread.sleep(500);
           System.out.println(Thread.currentThread().getName() + "thief entering...:");
           Thread.sleep(500);
           System.out.println(Thread.currentThread().getName() + "lot of resources...:");
@@ -103,7 +102,8 @@ final class PoliceAndThief {
  * its abstract so that its object cannot be created
  */
 abstract class OpenChecker {
-  protected static boolean isOpen = false;
+  // making 'isOpen' volatile improves its visibility to changes
+  protected static volatile boolean isOpen = false;
 }
 
 /**
@@ -118,10 +118,9 @@ class First extends OpenChecker implements Runnable {
     while (true) {
       if (isOpen) {
         try {
-          System.out.println(Thread.currentThread().getName() + "its open");
-          Thread.sleep(500);
-          System.out.println(Thread.currentThread().getName() + "closing it...");
-          Thread.sleep(500);
+          System.out.println(Thread.currentThread().getName() + "");
+          System.out.println(Thread.currentThread().getName() + "it was open\n\tnow closing it...");
+          Thread.sleep(3000);
           isOpen = false;
           System.out.println(Thread.currentThread().getName() + "its closed");
           Thread.sleep(500);
@@ -145,13 +144,11 @@ class Second extends OpenChecker implements Runnable {
     while (true) {
       if (isOpen) {
         try {
-          System.out.println(Thread.currentThread().getName() + ": its open");
-          Thread.sleep(500);
-          System.out.println(Thread.currentThread().getName() + ": closing it...");
-          Thread.sleep(500);
+          System.out.println(Thread.currentThread().getName() + "it was open\n\tnow closing it...");
+          Thread.sleep(3000);
           isOpen = false;
           System.out.println(Thread.currentThread().getName() + ": its closed");
-          Thread.sleep(500);
+          Thread.sleep(3000);
         } catch (Exception exc) {
           System.out.println(exc.getClass().getSimpleName() + ": " + exc.getMessage());
         }
@@ -172,13 +169,11 @@ class Third extends OpenChecker implements Runnable {
     while (true) {
       if (!isOpen) {
         try {
-          System.out.println(Thread.currentThread().getName() + ": its closed...");
-          Thread.sleep(500);
-          System.out.println(Thread.currentThread().getName() + ": opening it");
-          Thread.sleep(500);
+          System.out.println(Thread.currentThread().getName() + "it was closed\n\tnow opening it...");
+          Thread.sleep(3000);
           isOpen = true;
           System.out.println(Thread.currentThread().getName() + ": its open now...");
-          Thread.sleep(500);
+          Thread.sleep(3000);
         } catch (Exception exc) {
           System.out.println(exc.getClass().getSimpleName() + ": " + exc.getMessage());
         }
